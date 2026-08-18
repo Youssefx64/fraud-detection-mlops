@@ -1,0 +1,15 @@
+[project]
+name = "fraud-detection-mlops"
+version = "0.1.0"
+description = "Production-grade fraud detection system with MLOps"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+authors = [{ name = "Youssef Taha", email = "ytaha8586@gmail.com" }]
+dependencies = [
+    "pyyaml>=6.0.3",
+]
+
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
