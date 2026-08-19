@@ -17,7 +17,20 @@ MODEL_PATH = (
     PROJECT_ROOT / config["model"]["output_dir"] / f"{config['model']['name']}.joblib"
 )
 
-model = joblib.load(MODEL_PATH)
+model = None
+
+
+def load_model():
+    global model
+
+    if model is None:
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
+
+        model = joblib.load(MODEL_PATH)
+
+    return model
+
 
 app = FastAPI(
     title="Fraud Detection API",
@@ -52,6 +65,7 @@ def predict(
     Returns:
         Binary fraud prediction together with its probability.
     """
+    model = load_model()
 
     # Convert the validated request into the tabular shape expected by sklearn.
     data = request.model_dump()

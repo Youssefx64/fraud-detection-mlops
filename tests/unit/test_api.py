@@ -1,31 +1,35 @@
-"""Integration-style tests for the public prediction API endpoints."""
+from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
 from fraud_detection_mlops.api.main import app
 
-# Reuse one in-process client for endpoint tests.
 client = TestClient(app)
 
 
 def sample_payload() -> dict:
-    """Return a valid prediction request with all required model features."""
     return {
         **{f"V{i}": 0.0 for i in range(1, 29)},
         "Amount": 12000.0,
     }
 
 
-def test_health() -> None:
-    """Verify that the service exposes a healthy status endpoint."""
+def test_health():
     response = client.get("/health")
 
     assert response.status_code == 200
     assert response.json()["status"] == "healthy"
 
 
-def test_prediction() -> None:
-    """Verify that a valid request returns a binary prediction and probability."""
+@patch("fraud_detection_mlops.api.main.load_model")
+def test_prediction(mock_load_model):
+    mock_model = MagicMock()
+
+    mock_model.predict.return_value = [0]
+    mock_model.predict_proba.return_value = [[0.8, 0.2]]
+
+    mock_load_model.return_value = mock_model
+
     response = client.post(
         "/predict",
         json=sample_payload(),
@@ -35,5 +39,5 @@ def test_prediction() -> None:
 
     data = response.json()
 
-    assert data["prediction"] in [0, 1]
-    assert 0 <= data["probability"] <= 1
+    assert data["prediction"] == 0
+    assert data["probability"] == 0.2
