@@ -15,3 +15,11 @@ preprocessing:
   target_column: Class
   id_column: id
   numerical_scaling: standard
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: fraud-detection
+
+model:
+  name: fraud_detection_model
+  output_dir: models
