@@ -44,6 +44,7 @@ def split_data(
         test_size=test_size,
         random_state=random_state,
         stratify=df["Class"],
+        shuffle=True,
     )
 
     # Convert the overall validation fraction to its fraction of the remainder.
