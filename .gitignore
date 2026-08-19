@@ -1,4 +1,14 @@
+# Datasets
 /data/
+
+
+# MLflow
+mlruns/
+mlflow.db
+
+# ML Models
+models/*.joblib
+
 
 
 # Byte-compiled / optimized / DLL files
