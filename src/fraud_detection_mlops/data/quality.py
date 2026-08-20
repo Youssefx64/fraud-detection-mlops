@@ -1,6 +1,9 @@
-"""Data-quality checks for validated fraud-detection transaction records."""
-
 import pandas as pd
+
+from fraud_detection_mlops.logger import get_logger
+
+logger = get_logger(__name__)
+
 
 
 def run_quality_checks(df: pd.DataFrame) -> None:
@@ -39,4 +42,5 @@ def run_quality_checks(df: pd.DataFrame) -> None:
     if (df["Amount"] < 0).any():
         raise ValueError("Negative transaction amounts detected.")
 
-    print("Data quality checks passed.")
+    logger.info("Data quality checks passed successfully.")
+

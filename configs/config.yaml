@@ -23,3 +23,9 @@ mlflow:
 model:
   name: fraud_detection_model
   output_dir: models
+
+selection:
+  primary_metric: pr_auc
+  min_precision: 0.95
+  min_recall: 0.99
+

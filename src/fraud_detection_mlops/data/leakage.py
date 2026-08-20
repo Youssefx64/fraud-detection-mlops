@@ -1,6 +1,8 @@
-"""Diagnostic checks for potential target leakage in transaction data."""
-
 import pandas as pd
+
+from fraud_detection_mlops.logger import get_logger
+
+logger = get_logger(__name__)
 
 # These columns are excluded when comparing duplicate feature vectors.
 TARGET_COLUMN = "Class"
@@ -8,24 +10,23 @@ ID_COLUMN = "id"
 
 
 def audit_data_leakage(df: pd.DataFrame) -> None:
-    """Print diagnostic signals that may indicate data leakage.
+    """Diagnostic audit to detect potential data leakage signals.
 
     Args:
-        df: Labeled transaction data containing the target and identifier
-            columns.
+        df: Labeled transaction dataset containing target and identifier columns.
 
     Raises:
-        KeyError: If the target or identifier column is missing.
+        KeyError: If target or identifier column is absent.
     """
 
-    print("=== Data Leakage Audit ===")
+    logger.info("=== Starting Data Leakage Audit ===")
 
     # Confirm the label values represented in the supplied dataset.
-    print(f"Target unique values: {df[TARGET_COLUMN].unique()}")
+    logger.info("Target unique values: %s", df[TARGET_COLUMN].unique())
 
     # A strong identifier/label relationship may indicate a non-generalizable key.
     id_target_correlation = df[ID_COLUMN].corr(df[TARGET_COLUMN])
-    print(f"ID/Target correlation: {id_target_correlation:.6f}")
+    logger.info("ID/Target correlation: %.6f", id_target_correlation)
 
     # Rank numerical features by absolute association with the fraud target.
     numeric_features = df.select_dtypes(include="number").columns
@@ -38,8 +39,7 @@ def audit_data_leakage(df: pd.DataFrame) -> None:
         .sort_values(ascending=False)
     )
 
-    print("\nTop feature/target correlations:")
-    print(correlations.head(10))
+    logger.info("Top 5 feature/target correlations:\n%s", correlations.head(5).to_string())
 
     # Compare duplicate feature vectors for contradictory target labels.
     feature_columns = [
@@ -51,7 +51,7 @@ def audit_data_leakage(df: pd.DataFrame) -> None:
         keep=False,
     )
 
-    print(f"\nDuplicate feature rows: " f"{duplicated_features.sum()}")
+    logger.info("Duplicate feature rows: %d", duplicated_features.sum())
 
     if duplicated_features.any():
         conflicting = (
@@ -61,7 +61,7 @@ def audit_data_leakage(df: pd.DataFrame) -> None:
         )
 
         conflicts = (conflicting > 1).sum()
+        logger.info("Conflicting duplicate feature rows: %d", conflicts)
 
-        print(f"Conflicting duplicate feature rows: {conflicts}")
+    logger.info("Leakage audit completed successfully.")
 
-    print("\nLeakage audit completed.")

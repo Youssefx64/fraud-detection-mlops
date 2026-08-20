@@ -8,48 +8,70 @@ from fraud_detection_mlops.config import (
     PROJECT_ROOT,
     config,
 )
+from fraud_detection_mlops.logger import get_logger
 from fraud_detection_mlops.training.evaluate import evaluate_model
+from fraud_detection_mlops.training.tracking import (
+    log_final_run,
+    register_model,
+)
 from fraud_detection_mlops.training.train import train_model
+
+logger = get_logger(__name__)
 
 
 def run_final_evaluation(model_name: str):
-    """Train a selected model and evaluate it once on held-out test data.
+    """Train a selected model on train+val and evaluate it once on held-out test data.
 
     Args:
         model_name: Name of the supported classifier to train and evaluate.
 
     Returns:
-        The fitted model pipeline and its test-set metrics.
+        Tuple of (fitted model pipeline, test-set metrics dict, MLflow run_id).
     """
 
-    # Test data stays untouched until after the final model has been trained.
+    # Load splits: test data stays untouched until after the final model is trained.
     train_df = pd.read_csv(PROCESSED_DATA_DIR / "train.csv")
+    val_df = pd.read_csv(PROCESSED_DATA_DIR / "validation.csv")
     test_df = pd.read_csv(PROCESSED_DATA_DIR / "test.csv")
 
-    model = train_model(train_df, model_name)
+    # Combine train and validation sets for final training
+    train_val_df = pd.concat([train_df, val_df], ignore_index=True)
 
+    logger.info("Training final model '%s' on train + validation dataset (%d rows)...", model_name, len(train_val_df))
+    model = train_model(train_val_df, model_name)
+
+    logger.info("Evaluating final model on untouched test dataset (%d rows)...", len(test_df))
     metrics = evaluate_model(model, test_df)
 
-    return model, metrics
+    # Persist the complete fitted pipeline for API inference
+    output_dir = PROJECT_ROOT / config["model"]["output_dir"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    model_path = output_dir / f"{config['model']['name']}.joblib"
+    joblib.dump(model, model_path)
+    logger.info("Fitted model artifact saved to: %s", model_path)
+
+    # Log dedicated final MLflow run and register explicitly using run_id
+    run_id = log_final_run(model, metrics, model_name)
+    register_model(run_id=run_id)
+    logger.info("Final model registered in MLflow Registry with explicit run_id: %s", run_id)
+
+    return model, metrics, run_id
 
 
 if __name__ == "__main__":
-    # Set the model selected by the preceding validation workflow.
-    model_name = "random_forest"
+    from fraud_detection_mlops.training.cv_pipeline import run_cross_validation
+    from fraud_detection_mlops.training.model_selection import (
+        ModelSelectionPolicy,
+        select_best_model,
+    )
 
-    model, metrics = run_final_evaluation(model_name)
+    logger.info("Running cross-validation to dynamically select best model...")
+    results = run_cross_validation()
+    policy = ModelSelectionPolicy()
+    best_model = select_best_model(results, policy)
 
-    # Persist the complete fitted pipeline for API inference.
-    output_dir = PROJECT_ROOT / config["model"]["output_dir"]
+    logger.info("Dynamically selected model: %s", best_model)
+    model, metrics, run_id = run_final_evaluation(best_model)
+    logger.info("Final Test Metrics: %s", metrics)
 
-    output_dir.mkdir(parents=True, exist_ok=True)
 
-    model_path = output_dir / f"{config['model']['name']}.joblib"
-
-    joblib.dump(model, model_path)
-
-    print(f"\nModel saved to: {model_path}")
-
-    print("\nFinal Test Metrics:")
-    for name, value in metrics.items():
-        print(f"{name}: {value:.4f}")

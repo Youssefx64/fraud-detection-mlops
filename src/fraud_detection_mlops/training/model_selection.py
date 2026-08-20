@@ -1,15 +1,24 @@
 """Policy-based selection of cross-validated fraud-detection models."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from fraud_detection_mlops.config import config
 
 
 @dataclass(frozen=True)
 class ModelSelectionPolicy:
     """Define minimum quality gates and the ranking metric for model selection."""
 
-    primary_metric: str = "pr_auc"
-    min_precision: float = 0.95
-    min_recall: float = 0.99
+    primary_metric: str = field(
+        default_factory=lambda: config["selection"]["primary_metric"]
+    )
+    min_precision: float = field(
+        default_factory=lambda: float(config["selection"]["min_precision"])
+    )
+    min_recall: float = field(
+        default_factory=lambda: float(config["selection"]["min_recall"])
+    )
+
 
 
 def passes_quality_gates(

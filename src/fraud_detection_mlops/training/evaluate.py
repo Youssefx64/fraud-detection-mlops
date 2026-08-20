@@ -16,6 +16,9 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 
 from fraud_detection_mlops.config import config
+from fraud_detection_mlops.logger import get_logger
+
+logger = get_logger(__name__)
 
 # Use the same configured columns as the training workflow.
 TARGET_COLUMN = config["preprocessing"]["target_column"]
@@ -49,22 +52,16 @@ def evaluate_model(
     probabilities = model.predict_proba(X)[:, 1]
 
     metrics = {
-        "precision": precision_score(y, predictions),
-        "recall": recall_score(y, predictions),
-        "f1_score": f1_score(y, predictions),
-        "roc_auc": roc_auc_score(y, probabilities),
-        "pr_auc": average_precision_score(y, probabilities),
+        "precision": float(precision_score(y, predictions)),
+        "recall": float(recall_score(y, predictions)),
+        "f1_score": float(f1_score(y, predictions)),
+        "roc_auc": float(roc_auc_score(y, probabilities)),
+        "pr_auc": float(average_precision_score(y, probabilities)),
     }
 
-    # Print detailed diagnostics for interactive training runs.
-    print("Classification Report:")
-    print(classification_report(y, predictions))
-
-    print("Confusion Matrix:")
-    print(confusion_matrix(y, predictions))
-
-    print("\nMetrics:")
-    for name, value in metrics.items():
-        print(f"{name}: {value:.4f}")
+    logger.info("Evaluation metrics summary: %s", metrics)
+    logger.debug("Classification report:\n%s", classification_report(y, predictions))
+    logger.debug("Confusion matrix:\n%s", confusion_matrix(y, predictions))
 
     return metrics
+

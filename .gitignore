@@ -10,6 +10,8 @@ mlflow.db
 models/*.joblib
 
 
+.agents/
+.codex/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
