@@ -2,16 +2,25 @@
 /data/
 
 
+
 # MLflow
 mlruns/
 mlflow.db
 
+
+
 # ML Models
 models/*.joblib
+models/*.onnx
 
 
+
+# Misc
 .agents/
 .codex/
+
+
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

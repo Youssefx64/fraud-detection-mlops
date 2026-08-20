@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Production-grade fraud detection system with MLOps"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
+
 authors = [{ name = "Youssef Taha", email = "ytaha8586@gmail.com" }]
+
 dependencies = [
     "fastapi>=0.141.1",
     "joblib>=1.5.3",
@@ -20,7 +22,6 @@ dependencies = [
     "xgboost>=3.4.1",
 ]
 
-
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
@@ -28,5 +29,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "onnx>=1.22.0",
+    "onnxruntime>=1.29.0",
     "pytest>=9.1.1",
+    "skl2onnx>=1.20.0",
 ]
