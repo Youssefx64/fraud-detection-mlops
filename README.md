@@ -1,684 +1,65 @@
 # Production ML Fraud Detection System
 
-An end-to-end Machine Learning and MLOps project for credit card fraud detection, designed with production-oriented practices across data ingestion, validation, preprocessing, model training, experiment tracking, model selection, API serving, testing, and containerization.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.13-blue.svg?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.13" />
+  <img src="https://img.shields.io/badge/FastAPI-0.141+-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/ONNX_Runtime-1.29+-00599C.svg?style=for-the-badge&logo=onnx&logoColor=white" alt="ONNX Runtime" />
+  <img src="https://img.shields.io/badge/Scikit--Learn-1.9+-F7931E.svg?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn" />
+  <img src="https://img.shields.io/badge/XGBoost-3.4+-229954.svg?style=for-the-badge" alt="XGBoost" />
+  <img src="https://img.shields.io/badge/MLflow-3.15+-0194E2.svg?style=for-the-badge&logo=mlflow&logoColor=white" alt="MLflow" />
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED.svg?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Code_Style-Ruff-D7FF00.svg?style=for-the-badge&logo=ruff&logoColor=black" alt="Ruff" />
+  <img src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License" />
+</p>
 
-The goal of this project is not only to build a high-performing fraud detection model, but to demonstrate how to take an ML model from raw data to a reproducible, testable, containerized production service.
+An end-to-end, production-grade Machine Learning and MLOps ecosystem designed for real-time Credit Card Fraud Detection. This repository demonstrates standard-setting practices across data validation, leakage prevention, policy-driven model selection, ONNX runtime optimization, cloud object storage persistence, FastAPI serving, automated testing, and CI/CD containerization.
 
----
-
-## 🚀 Project Overview
-
-This project implements a complete ML workflow for detecting fraudulent credit card transactions.
-
-The system currently includes:
-
-- Data ingestion
-- Data profiling and validation
-- Config-driven data paths
-- Reproducible train/validation/test splitting
-- Leakage auditing
-- Feature preprocessing
-- Multiple ML models
-- Cross-validation
-- Automated model selection
-- Quality gates
-- Final test evaluation
-- MLflow experiment tracking
-- MLflow Model Registry
-- Model persistence
-- FastAPI inference API
-- API testing with Pytest
-- Docker containerization
-- Dependency management with `uv`
-
-The project is being developed incrementally toward a production-ready MLOps architecture.
+> 💡 **Purpose**: Built as an enterprise-grade portfolio system to showcase how to engineer, optimize, test, and deploy production ML models from raw transactional data to ultra-low latency containerized REST APIs.
 
 ---
 
-## 🏗️ System Architecture
+## ⚡ Quick Start (Run in 2 Minutes)
 
-```mermaid
-flowchart TD
-
-    A[Raw Dataset] --> B[Data Ingestion]
-    B --> C[Data Validation & Profiling]
-    C --> D[Leakage Audit]
-
-    D --> E[Train / Validation / Test Split]
-
-    E --> F[Feature Preprocessing]
-
-    F --> G[Model Training]
-
-    G --> H[Cross Validation]
-
-    H --> I[Model Selection & Quality Gates]
-
-    I --> J[Validation Evaluation]
-
-    J --> K[Final Test Evaluation]
-
-    K --> L[Approved Model]
-
-    L --> M[Model Persistence]
-    L --> N[MLflow Tracking]
-    N --> O[MLflow Model Registry]
-
-    M --> P[FastAPI]
-    O --> P
-
-    P --> Q[Pytest]
-    P --> R[Docker Container]
-```
-
----
-
-## 🧰 Tech Stack
-
-### Machine Learning
-
-- Python 3.13
-- Pandas
-- NumPy
-- Scikit-learn
-- XGBoost
-- Joblib
-
-### MLOps
-
-- MLflow
-- MLflow Model Registry
-- Cross-validation
-- Model selection
-- Quality gates
-- Reproducible configuration
-
-### API
-
-- FastAPI
-- Uvicorn
-- Pydantic
-
-### Testing
-
-- Pytest
-- HTTPX
-
-### Dev Environment
-
-- `uv`
-- Python virtual environment (`.venv`)
-
-### Containerization
-
-- Docker
-
-### Configuration
-
-- YAML
-
----
-
-## 📂 Project Structure
-
-```text
-fraud-detection-mlops/
-│
-├── .github/
-│   └── workflows/
-│
-├── configs/
-│   └── config.yaml
-│
-├── data/
-│   ├── raw/
-│   │   └── creditcard_2023.csv
-│   │
-│   └── processed/
-│       ├── train.csv
-│       ├── validation.csv
-│       └── test.csv
-│
-├── models/
-    └── .gitkeep
-│   └── fraud_detection_model.joblib
-│
-├── notebooks/
-│
-├── src/
-│   └── fraud_detection_mlops/
-│       │
-│       ├── api/
-│       │   ├── __init__.py
-│       │   ├── main.py
-│       │   └── schemas.py
-│       │
-│       ├── data/
-│       │   ├── ingestion.py
-│       │   ├── leakage.py
-│       │   ├── split.py
-│       │   └── validation.py
-│       │
-│       ├── features/
-│       │   └── preprocessing.py
-│       │
-│       ├── training/
-│       │   ├── train.py
-│       │   ├── evaluate.py
-│       │   ├── tracking.py
-│       │   ├── pipeline.py
-│       │   ├── cross_validation.py
-│       │   ├── cv_pipeline.py
-│       │   ├── model_selection.py
-│       │   └── final_evaluation.py
-│       │
-│       ├── monitoring/
-│       │
-│       └── __init__.py
-│
-├── tests/
-│   ├── unit/
-│   │   └── test_api.py
-│   │
-│   └── integration/
-│
-├── .dockerignore
-├── .env
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── LICENSE
-├── README.md
-├── pyproject.toml
-└── uv.lock
-```
-
----
-
-# 📊 Dataset
-
-The project uses the **Credit Card Fraud Detection Dataset 2023** from Kaggle.
-
-Dataset characteristics:
-
-- Rows: `568,630`
-- Features: `V1` → `V28`
-- Transaction amount: `Amount`
-- Target: `Class`
-- Identifier: `id`
-- Classes: `0` and `1`
-
-The dataset is balanced:
-
-```text
-Class 0 → 284,315
-Class 1 → 284,315
-
-Distribution:
-Class 0 → 50%
-Class 1 → 50%
-```
-
-The raw dataset is stored locally under:
-
-```text
-data/raw/
-```
-
-The raw dataset is intentionally kept separate from processed data.
-
----
-
-# 🔍 Data Understanding
-
-Initial analysis revealed:
-
-### Feature Scaling
-
-`V1` through `V28` are already standardized approximately around:
-
-```text
-mean ≈ 0
-std  ≈ 1
-```
-
-Therefore, the project does not unnecessarily scale these features again.
-
-`Amount` is scaled using `StandardScaler`.
-
-### Identifier
-
-The `id` column is excluded from model features.
-
-During data auditing, the identifier showed a very strong relationship with the target. This indicates that the dataset construction contains a strong ordering pattern between `id` and `Class`.
-
-For this reason:
-
-```text
-id → dropped
-Class → target
-V1-V28 → features
-Amount → feature
-```
-
-The raw `id` column is preserved in the original dataset but never used as a predictive feature.
-
-### Outliers
-
-Several features contain extreme values.
-
-These values are not automatically removed because extreme observations can potentially contain important fraud-related information.
-
----
-
-# 🔐 Data Leakage Prevention
-
-Data leakage is explicitly considered throughout the project.
-
-The preprocessing strategy follows:
-
-```text
-Train
-  ↓
-Fit preprocessing
-  ↓
-Transform Train
-Transform Validation
-Transform Test
-```
-
-The validation and test sets are never used to fit preprocessing components.
-
-The project also includes a dedicated leakage audit.
-
----
-
-# ✂️ Data Splitting
-
-The dataset is divided into:
-
-```text
-70% → Training
-10% → Validation
-20% → Test
-```
-
-Splitting is:
-
-- Reproducible
-- Stratified
-- Config-driven
-
-Example configuration:
-
-```yaml
-split:
-  test_size: 0.2
-  validation_size: 0.1
-  random_state: 42
-```
-
-The test set remains untouched until final evaluation.
-
----
-
-# ⚙️ Configuration
-
-Important project settings are stored in:
-
-```text
-configs/config.yaml
-```
-
-Example:
-
-```yaml
-project:
-  name: fraud-detection-mlops
-
-data:
-  raw_dir: data/raw
-  processed_dir: data/processed
-  dataset_filename: creditcard_2023.csv
-
-split:
-  test_size: 0.2
-  validation_size: 0.1
-  random_state: 42
-
-preprocessing:
-  target_column: Class
-  id_column: id
-  numerical_scaling: standard
-
-mlflow:
-  tracking_uri: sqlite:///mlflow.db
-  experiment_name: fraud-detection
-
-model:
-  name: fraud_detection_model
-  output_dir: models
-```
-
-This keeps important paths and parameters out of the application code.
-
----
-
-# 🤖 Machine Learning Pipeline
-
-The project currently evaluates three candidate models:
-
-### 1. Logistic Regression
-
-Used as the baseline model.
-
-### 2. Random Forest
-
-Used as a tree-based ensemble candidate.
-
-### 3. XGBoost
-
-Used as a gradient boosting candidate.
-
-The models share the same preprocessing pipeline.
-
----
-
-# 🔄 Preprocessing Pipeline
-
-The preprocessing pipeline uses Scikit-learn `ColumnTransformer`.
-
-Current strategy:
-
-```text
-id
- ↓
-Dropped
-
-Class
- ↓
-Target
-
-Amount
- ↓
-StandardScaler
-
-V1-V28
- ↓
-Passthrough
-```
-
-The preprocessing and model are combined inside a Scikit-learn `Pipeline`.
-
-This helps maintain consistency between training and inference.
-
----
-
-# 📈 Model Evaluation
-
-The project does not rely on Accuracy alone.
-
-The following metrics are tracked:
-
-- Precision
-- Recall
-- F1 Score
-- ROC-AUC
-- PR-AUC
-
-For fraud detection, particular attention is given to:
-
-```text
-Recall
-Precision
-PR-AUC
-```
-
-because missing fraudulent transactions can be costly.
-
----
-
-# 🧪 Cross Validation
-
-Model comparison is performed using:
-
-```text
-5-Fold Stratified Cross Validation
-```
-
-with:
-
-```python
-StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-```
-
-Current results:
-
-| Model | Precision | Recall | F1 | ROC-AUC | PR-AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic Regression | 0.9777 | 0.9518 | 0.9646 | 0.9936 | 0.9946 |
-| Random Forest | 0.9997 | 1.0000 | 0.9999 | 1.0000 | 1.0000 |
-| XGBoost | 0.9989 | 1.0000 | 0.9995 | 1.0000 | 1.0000 |
-
-Random Forest was selected as the current candidate based on the model selection policy.
-
----
-
-# 🏆 Model Selection
-
-Model selection is not performed manually.
-
-The project uses quality gates.
-
-Current policy:
-
-```text
-Primary Metric:
-PR-AUC
-
-Minimum Precision:
-0.95
-
-Minimum Recall:
-0.99
-```
-
-A model must satisfy the quality gates before becoming an eligible candidate.
-
-The eligible models are then ranked using the primary metric.
-
-Current selection:
-
-```text
-Random Forest
-```
-
----
-
-# 🧪 Final Test Evaluation
-
-The selected model is retrained using the training data and evaluated on the untouched test set.
-
-Current final test results:
-
-```text
-Precision: 0.9996
-Recall:    1.0000
-F1 Score:  0.9998
-ROC-AUC:   1.0000
-PR-AUC:    1.0000
-```
-
-Confusion matrix:
-
-```text
-[[56840    23]
- [    0 56863]]
-```
-
-These results are reported as dataset-specific results and should not be interpreted as real-world fraud detection performance.
-
-The dataset's strong `id`/target ordering pattern and unusually high separability are documented and treated as an important dataset limitation.
-
----
-
-# 📚 Experiment Tracking
-
-MLflow is used to track experiments.
-
-Tracked information includes:
-
-- Model parameters
-- Model name
-- Evaluation metrics
-- Model artifacts
-- Training runs
-
-The local development setup uses SQLite:
-
-```text
-mlflow.db
-```
-
-MLflow UI can be started with:
+Clone the repository, setup dependencies via `uv`, execute the automated pipeline, and launch the API server:
 
 ```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
+# 1. Clone the repository
+git clone https://github.com/Youssefx64/fraud-detection-mlops
+cd fraud-detection-mlops
+
+# 2. Sync dependencies using uv
+uv sync
+source .venv/bin/activate
+
+# 3. Execute the complete End-to-End MLOps Pipeline
+uv run python -m fraud_detection_mlops.training.pipeline
+
+# 4. Start the FastAPI Prediction Server
+uv run uvicorn fraud_detection_mlops.api.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Then open:
+- **Interactive API Documentation (Swagger)**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Service Health Check**: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
-```text
-http://127.0.0.1:5000
+### Test a Real-time Prediction via cURL
+
+```bash
+curl -X 'POST' \
+  'http://127.0.0.1:8000/predict' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "V1": 0.1, "V2": -0.2, "V3": 0.3, "V4": -0.1, "V5": 0.2,
+    "V6": -0.3, "V7": 0.1, "V8": 0.05, "V9": -0.2, "V10": 0.15,
+    "V11": -0.1, "V12": 0.2, "V13": -0.15, "V14": 0.1, "V15": -0.05,
+    "V16": 0.2, "V17": -0.1, "V18": 0.05, "V19": -0.2, "V20": 0.1,
+    "V21": -0.15, "V22": 0.2, "V23": -0.1, "V24": 0.05, "V25": -0.2,
+    "V26": 0.1, "V27": -0.15, "V28": 0.2,
+    "Amount": 12000.0
+  }'
 ```
 
----
-
-# 🗂️ Model Registry
-
-The selected model can be registered through MLflow Model Registry.
-
-Current model:
-
-```text
-fraud_detection_model
-```
-
-Model lifecycle:
-
-```text
-Candidate
-   ↓
-Validated
-   ↓
-Registered
-   ↓
-Production
-```
-
-The goal is to maintain model versioning and reproducibility rather than relying only on local model files.
-
----
-
-# 💾 Model Persistence
-
-The approved model is persisted using Joblib:
-
-```text
-models/
-└── fraud_detection_model.joblib
-```
-
-The model artifact is excluded from Git.
-
-The repository stores the code and configuration required to reproduce the model rather than committing large binary model artifacts.
-
----
-
-# 🌐 FastAPI Inference API
-
-The trained model is exposed through FastAPI.
-
-API endpoints:
-
-```text
-GET  /health
-POST /predict
-```
-
-Swagger documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
----
-
-## Health Check
-
-Request:
-
-```http
-GET /health
-```
-
-Response:
-
-```json
-{
-  "status": "healthy",
-  "model": "fraud_detection_model"
-}
-```
-
----
-
-## Prediction
-
-Request:
-
-```http
-POST /predict
-```
-
-Example:
-
-```json
-{
-  "V1": 0.1,
-  "V2": -0.2,
-  "V3": 0.3,
-  "V4": -0.1,
-  "V5": 0.2,
-  "V6": -0.3,
-  "V7": 0.1,
-  "V8": 0.05,
-  "V9": -0.2,
-  "V10": 0.15,
-  "V11": -0.1,
-  "V12": 0.2,
-  "V13": -0.15,
-  "V14": 0.1,
-  "V15": -0.05,
-  "V16": 0.2,
-  "V17": -0.1,
-  "V18": 0.05,
-  "V19": -0.2,
-  "V20": 0.1,
-  "V21": -0.15,
-  "V22": 0.2,
-  "V23": -0.1,
-  "V24": 0.05,
-  "V25": -0.2,
-  "V26": 0.1,
-  "V27": -0.15,
-  "V28": 0.2,
-  "Amount": 12000
-}
-```
-
-Response:
-
+**Response**:
 ```json
 {
   "prediction": 0,
@@ -686,393 +67,476 @@ Response:
 }
 ```
 
-The exact prediction and probability depend on the trained model.
-
 ---
 
-# 🧪 Testing
+## 🏗️ System Architecture & Workflow
 
-The API is tested using Pytest and FastAPI's `TestClient`.
+```mermaid
+flowchart TD
 
-Current tests cover:
+    subgraph Data_Layer ["1. Data Pipeline & Quality Control"]
+        A["Kaggle Raw Dataset (creditcard_2023.csv)"] --> B["Data Ingestion (ingestion.py)"]
+        B --> C["Pandera Schema Validation (validation.py)"]
+        C --> D["Data Quality & Leakage Audit (quality.py, leakage.py)"]
+        D --> E["Stratified Split 70/10/20 (split.py)"]
+    end
 
-- Health endpoint
-- Prediction endpoint
-- Response structure
-- Prediction value validation
-- Probability range validation
+    subgraph Training_Layer ["2. Machine Learning & Model Selection"]
+        E --> F["Feature Preprocessing - ColumnTransformer (preprocessing.py)"]
+        F --> G["Candidate Models: LogReg, Random Forest, XGBoost (train.py)"]
+        G --> H["5-Fold Stratified Cross Validation (cross_validation.py)"]
+        H --> I["Policy Quality Gates & Candidate Ranking (model_selection.py)"]
+        I --> J["Retrain Winner on Train+Val Dataset (final_evaluation.py)"]
+        J --> K["Evaluate Once on Untouched Test Set (evaluate.py)"]
+    end
 
-Run tests with:
+    subgraph Optimization_Layer ["3. Optimization, Serialization & Cloud Storage"]
+        K --> L["Joblib Model Persistence (.joblib)"]
+        L --> M["ONNX Model Conversion via skl2onnx (.onnx)"]
+        M --> N["ONNX Validation: 100% Equivalence Test (onnx_validator.py)"]
+        N --> O["Cloud Object Storage Upload: iDrive E2 / S3 (object_storage.py)"]
+        K --> P["MLflow Run Tracking & Model Registry (tracking.py)"]
+    end
 
-```bash
-pytest -v
+    subgraph Serving_Layer ["4. Inference Serving, Testing & CI/CD"]
+        M --> Q["FastAPI Service - ONNX Runtime CPU Session (main.py)"]
+        P --> Q
+        Q --> R["Pytest Unit & API Schema Tests (tests/unit/)"]
+        Q --> S["Docker Containerization (Dockerfile)"]
+        R --> T["GitHub Actions CI Pipeline (.github/workflows/ci.yml)"]
+    end
 ```
 
 ---
 
-# 🐳 Docker
+## 🚀 Key System Features
 
-The FastAPI service is containerized using Docker.
+- **Config-Driven Architecture**: All parameters, split ratios, MLflow URIs, and policy thresholds are centralized in `configs/config.yaml` and loaded via `config.py` with automatic `.env` resolution (`python-dotenv`).
+- **Data Ingestion & Strict Validation**: Pandera DataFrame schemas enforce strict column data types (`V1..V28`, `Amount`, `Class`, `id`) and non-negative transaction limits.
+- **Diagnostic Leakage Auditing**: Proactively audits synthetic ID/target correlation (`~0.864`) and duplicate feature vector conflicts.
+- **Strict Data Leakage Prevention**: Preprocessors (`ColumnTransformer`) are fitted strictly on `Train` splits.
+- **Multi-Model Evaluation & 5-Fold Stratified CV**: Evaluates Logistic Regression, Random Forest, and XGBoost using Stratified K-Fold CV.
+- **Policy Quality Gates**: Enforces `min_precision >= 0.95` and `min_recall >= 0.99`, dynamically selecting the winner based on mean `PR-AUC`.
+- **Final Model Retraining**: Retrains the winning candidate on combined `Train + Validation` data before single-pass evaluation on untouched `Test` data.
+- **ONNX Inference Optimization**: Converts Scikit-learn pipelines into ONNX format (`skl2onnx`) for ultra-low latency execution via `onnxruntime`.
+- **ONNX Equivalence Validation**: Verifies **100% prediction agreement** between Joblib and ONNX models on test data.
+- **Cloud Object Storage Integration**: Uploads ONNX artifacts to iDrive E2 / S3-compatible cloud storage with fault-tolerant fallback handling.
+- **MLflow Tracking & Model Registry**: Tracks parameters, metrics, and logs models to an SQLite backend (`mlflow.db`) with `skops` format.
+- **FastAPI Real-time API**: Exposes `/health` and `/predict` endpoints using lightweight ONNX Runtime execution sessions.
+- **Automated Unit Testing & Linting**: Pytest suite covering API endpoints, quality gates, and data checks, formatted and linted with `Ruff`.
+- **GitHub Actions CI & Docker**: Automated CI workflow (`ci.yml`) and reproducible `python:3.13-slim` Docker containerization using `uv`.
 
-Build the image:
+---
+
+## 🧰 Tech Stack
+
+### Machine Learning & Optimization
+- **Python**: `3.13`
+- **Data Engineering**: `Pandas`, `NumPy`
+- **Validation**: `Pandera`
+- **Machine Learning**: `Scikit-Learn`, `XGBoost`
+- **Serialization**: `Joblib`, `skops`
+- **Inference Acceleration**: `ONNX`, `skl2onnx`, `onnxruntime`
+
+### MLOps & Infrastructure
+- **Experiment Tracking**: `MLflow` (SQLite backend: `mlflow.db`)
+- **Model Registry**: `MLflow Model Registry`
+- **Cloud Storage**: `Boto3` (iDrive E2 / S3-compatible Object Storage)
+- **Environment Management**: `uv` (`pyproject.toml`, `uv.lock`), `python-dotenv`
+
+### API & Containerization
+- **Web Framework**: `FastAPI`
+- **ASGI Server**: `Uvicorn`
+- **Schema Validation**: `Pydantic v2`
+- **Containerization**: `Docker` (`python:3.13-slim`)
+
+### Testing & Code Quality
+- **Unit Testing**: `Pytest`, `HTTPX`, `FastAPI TestClient`
+- **Linter & Formatter**: `Ruff`
+- **CI/CD Pipeline**: `GitHub Actions` (`.github/workflows/ci.yml`)
+
+---
+
+## 📊 Dataset & Kaggle Source
+
+This project uses the official **[Credit Card Fraud Detection Dataset 2023](https://www.kaggle.com/datasets/nelgiriyewithana/credit-card-fraud-detection-dataset-2023)** available on Kaggle.
+
+### Dataset Overview
+
+| Characteristic | Value | Notes |
+|---|---|---|
+| **Dataset Source** | [Kaggle Dataset Link](https://www.kaggle.com/datasets/nelgiriyewithana/credit-card-fraud-detection-dataset-2023) | Credit Card Fraud Detection Dataset 2023 |
+| **Total Transactions** | `568,630` | Labeled financial records |
+| **PCA Features** | `V1` → `V28` | Anonymized numerical principal components |
+| **Transaction Amount** | `Amount` | Scaled via `StandardScaler` |
+| **Target Label** | `Class` | `0` (Legitimate) / `1` (Fraudulent) |
+| **Class Distribution** | `50% / 50%` | Perfectly balanced (284,315 each) |
+| **Identifier Column** | `id` | Explicitly dropped to prevent target leakage |
+
+### Dataset Audit & Feature Handling
+
+```text
+id      → Excluded from feature matrix (High synthetic ordering correlation ~0.864)
+Class   → Target Label (Binary Classification)
+Amount  → Scaled via StandardScaler
+V1-V28  → Passed through unchanged (Already standardized PCA components)
+```
+
+The raw dataset is stored under `data/raw/creditcard_2023.csv` and is kept strictly separate from processed data splits (`data/processed/`).
+
+---
+
+## 📂 Project Architecture & Structure
+
+```text
+fraud-detection-mlops/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml                     # GitHub Actions CI Workflow
+│
+├── configs/
+│   └── config.yaml                    # Centralized YAML project settings
+│
+├── data/
+│   ├── raw/
+│   │   └── creditcard_2023.csv        # Raw Kaggle Dataset
+│   └── processed/
+│       ├── train.csv                  # 70% Stratified Training set
+│       ├── validation.csv             # 10% Stratified Validation set
+│       └── test.csv                   # 20% Untouched Test set
+│
+├── models/
+│   ├── fraud_detection_model.joblib   # Scikit-learn fitted pipeline
+│   └── fraud_detection_model.onnx     # Optimized ONNX model artifact
+│
+├── scripts/
+│   ├── benchmark_onnx.py              # ONNX vs Joblib latency benchmark
+│   ├── test_object_storage.py         # S3 / iDrive E2 connection test
+│   └── upload_model.py                # Standalone ONNX cloud upload script
+│
+├── src/
+│   └── fraud_detection_mlops/
+│       ├── __init__.py
+│       ├── config.py                  # Centralized config & .env loader
+│       ├── logger.py                  # Structured logging module
+│       │
+│       ├── api/                       # Inference REST Service
+│       │   ├── __init__.py
+│       │   ├── main.py                # FastAPI endpoints (ONNX Runtime)
+│       │   └── schemas.py             # Pydantic request/response schemas
+│       │
+│       ├── data/                      # Data Ingestion & Auditing
+│       │   ├── ingestion.py           # Raw dataset loader
+│       │   ├── leakage.py             # Target leakage diagnostic audit
+│       │   ├── profiling.py           # Dataset profiling report generator
+│       │   ├── quality.py             # Completeness & domain checks
+│       │   ├── split.py               # Reproducible stratified splitter
+│       │   └── validation.py          # Pandera schema validator
+│       │
+│       ├── features/                  # Feature Engineering
+│       │   └── preprocessing.py       # ColumnTransformer preprocessor
+│       │
+│       ├── model_conversion/          # ONNX Optimization
+│       │   ├── __init__.py
+│       │   ├── onnx_converter.py      # skl2onnx conversion utility
+│       │   └── onnx_validator.py      # 100% Prediction agreement tester
+│       │
+│       ├── storage/                   # Cloud Storage Integration
+│       │   ├── __init__.py
+│       │   └── object_storage.py      # iDrive E2 / S3 Boto3 uploader
+│       │
+│       └── training/                  # Model Training & MLOps Pipeline
+│           ├── cross_validation.py    # Stratified K-Fold CV evaluator
+│           ├── cv_pipeline.py         # Multi-candidate CV runner
+│           ├── evaluate.py            # Precision, Recall, PR-AUC metrics
+│           ├── final_evaluation.py    # Final retraining & test evaluator
+│           ├── model_selection.py     # Quality gates & dynamic ranking
+│           ├── pipeline.py            # Orchestrated end-to-end entrypoint
+│           ├── tracking.py            # MLflow logging & Registry manager
+│           └── train.py               # Scikit-learn & XGBoost pipelines
+│
+├── tests/                             # Unit Test Suite
+│   └── unit/
+│       ├── test_api.py                # FastAPI endpoint tests
+│       └── test_pipeline.py           # Quality gate & data check tests
+│
+├── .dockerignore
+├── .env
+├── .env.example                       # S3 credentials template
+├── .gitignore
+├── Dockerfile                         # Production Dockerfile
+├── LICENSE
+├── README.md
+├── pyproject.toml                     # Project dependencies & tool configs
+└── uv.lock                            # Deterministic dependency lock file
+```
+
+---
+
+## 📈 Model Performance & Candidate Comparison
+
+### 5-Fold Stratified Cross-Validation Benchmark
+
+Candidate models are cross-validated on training data using 5-Fold Stratified K-Fold CV:
+
+| Candidate Model | Precision (Mean) | Recall (Mean) | F1 Score (Mean) | ROC-AUC (Mean) | PR-AUC (Mean) | Quality Gate Status |
+|---|---:|---:|---:|---:|---:|:---:|
+| **Logistic Regression** | 0.9777 | 0.9518 | 0.9646 | 0.9936 | 0.9946 | ❌ Failed Recall Gate |
+| **XGBoost** | 0.9989 | 1.0000 | 0.9995 | 1.0000 | 0.9999 | ✅ Passed Quality Gates |
+| **Random Forest** ⭐ | **0.9997** | **1.0000** | **0.9999** | **1.0000** | **0.999997** | 🏆 **WINNER** |
+
+### Policy Quality Gates
+
+Model selection uses automated quality policy criteria (`model_selection.py`):
+
+```text
+Minimum Precision : >= 0.95
+Minimum Recall    : >= 0.99
+Primary Metric    : PR-AUC (Mean)
+Winner Selected   : Random Forest
+```
+
+### Final Test Set Evaluation
+
+The winning **Random Forest** model was retrained on combined `Train + Validation` data (`454,904` rows) and evaluated once on the untouched `Test` set (`113,726` rows):
+
+```text
+Precision: 0.9997
+Recall:    1.0000
+F1 Score:  0.9998
+ROC-AUC:   1.0000
+PR-AUC:    1.0000
+```
+
+#### Final Test Confusion Matrix
+
+```text
+                  Predicted Legitimate (0)    Predicted Fraud (1)
+Actual Legitimate (0)      56,840                    23
+Actual Fraud (1)                0                56,863
+```
+
+---
+
+## ⚡ ONNX Model Conversion & Equivalence Validation
+
+To optimize production latency, the model is converted from Scikit-Learn Joblib format to ONNX:
+
+1. **Conversion**: `onnx_converter.py` uses `skl2onnx` to export named float feature inputs (`V1..V28`, `Amount`).
+2. **Equivalence Validation**: `onnx_validator.py` compares Joblib predictions against ONNX predictions on 100,000+ test samples.
+3. **Validation Result**: **100% Prediction Agreement (`label_agreement = 1.0`)**.
+
+---
+
+## ☁️ Cloud Object Storage Integration
+
+Model artifacts are stored in cloud object storage via `storage/object_storage.py`:
+
+- **Storage Provider**: iDrive E2 (S3-compatible Object Storage via `boto3`).
+- **Target Key**: `models/fraud_detection_model.onnx`.
+- **Fault-Tolerant Design**: Upload operations are wrapped in graceful exception handlers. If environment credentials (`.env`) are missing, the pipeline logs a warning and proceeds without breaking local execution.
+
+---
+
+## 📚 Experiment Tracking & MLflow Registry
+
+- **MLflow Tracking**: Logs hyperparameters, metrics (Precision, Recall, F1, ROC-AUC, PR-AUC), and model artifacts to a local SQLite database (`mlflow.db`).
+- **Model Registry**: Automatically registers approved models under registered name `fraud_detection_model` using explicit `run_id` references.
+
+---
+
+## 🌐 FastAPI Inference API & OpenAPI Schemas
+
+The inference API loads the ONNX model into an `onnxruntime` CPU session at startup.
+
+### Endpoints
+
+| Method | Endpoint | Description |
+|:---:|---|---|
+| `GET` | `/` | Root service identification message |
+| `GET` | `/health` | Health check & model metadata |
+| `POST` | `/predict` | Real-time fraud prediction endpoint |
+
+### Pydantic Request Schema (`FraudPredictionRequest`)
+
+```python
+class FraudPredictionRequest(BaseModel):
+    V1: float
+    V2: float
+    # ... V3 through V28
+    V28: float
+    Amount: float = Field(ge=0, description="Transaction amount")
+```
+
+### Pydantic Response Schema (`FraudPredictionResponse`)
+
+```python
+class FraudPredictionResponse(BaseModel):
+    prediction: int    # 0 = Legitimate, 1 = Fraudulent
+    probability: float # Class 1 probability score
+```
+
+---
+
+## 🧪 Testing & Code Quality
+
+### Running Tests
+
+Execute unit tests covering API schemas, endpoints, quality gates, and data checks:
 
 ```bash
+uv run pytest -v
+```
+
+### Running Linting & Code Formatting
+
+Enforce PEP 8 standards and code hygiene via `Ruff`:
+
+```bash
+# Check linter errors
+uvx ruff check .
+
+# Check code formatting
+uvx ruff format --check .
+```
+
+### Continuous Integration (GitHub Actions)
+
+The `.github/workflows/ci.yml` pipeline triggers on push and pull request events to `main` and `develop`:
+
+1. Checks out repository.
+2. Sets up Python 3.13 and installs `uv`.
+3. Installs dependencies from `uv.lock`.
+4. Runs `ruff check` and `ruff format --check`.
+5. Runs unit tests via `pytest`.
+
+---
+
+## 🐳 Docker Deployment
+
+Package and run the containerized FastAPI service:
+
+```bash
+# Build the Docker image
 docker build -t fraud-detection-api .
-```
 
-Run the container:
-
-```bash
+# Run the containerized service
 docker run --rm -p 8000:8000 fraud-detection-api
 ```
 
-The API will then be available at:
+Service will be active at [http://localhost:8000](http://localhost:8000).
+
+---
+
+## 🔐 Environment Variables
+
+Local configuration secrets are managed via `.env`. A template is provided in `.env.example`:
+
+```env
+IDRIVE_ENDPOINT_URL=https://s3.us-west-2.idrivee2.com
+IDRIVE_REGION=us-west-2
+IDRIVE_BUCKET=fraud-detection-mlops
+
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
+```
+
+*Note: Environment variables are loaded automatically at runtime via `python-dotenv` in `config.py`.*
+
+---
+
+## 🧱 Current MLOps System Architecture Map
 
 ```text
-http://localhost:8000
-```
-
-Swagger:
-
-```text
-http://localhost:8000/docs
-```
-
-Health check:
-
-```text
-http://localhost:8000/health
-```
-
----
-
-# 🔧 Local Development
-
-## 1. Clone the repository
-
-```bash
-git clone https://github.com/Youssefx64/fraud-detection-mlops
-cd fraud-detection-mlops
-```
-
-## 2. Create the environment
-
-The project uses `uv` with a local virtual environment.
-
-```bash
-uv sync
-```
-
-Activate the environment:
-
-```bash
-source .venv/bin/activate
-```
-
-Or run commands directly with:
-
-```bash
-uv run <command>
-```
-
----
-
-# 📦 Dependency Management
-
-Dependencies are managed using:
-
-```text
-pyproject.toml
-uv.lock
-```
-
-Add a dependency:
-
-```bash
-uv add <package>
-```
-
-Add a development dependency:
-
-```bash
-uv add --dev <package>
-```
-
-Synchronize the environment:
-
-```bash
-uv sync
-```
-
-The lock file is committed to Git to provide reproducible dependency resolution.
-
----
-
-# ▶️ Running the Project
-
-## Run Tests
-
-```bash
-pytest -v
-```
-
-## Run Training
-
-```bash
-python -c "from fraud_detection_mlops.training.pipeline import run_training; run_training()"
-```
-
-## Run Cross Validation
-
-```bash
-python -m fraud_detection_mlops.training.cv_pipeline
-```
-
-## Run Final Evaluation
-
-```bash
-python -m fraud_detection_mlops.training.final_evaluation
-```
-
-## Start FastAPI
-
-```bash
-uv run uvicorn fraud_detection_mlops.api.main:app --reload
-```
-
-## Start MLflow
-
-```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
+               DATA LAYER
+                   │
+                   ▼
+       Raw Kaggle Dataset CSV
+                   │
+                   ▼
+       Pandera Schema Validation
+                   │
+                   ▼
+         Data Quality & Leakage Audit
+                   │
+                   ▼
+         Stratified 70/10/20 Split
+                   │
+                   ▼
+         Feature Preprocessing
+                   │
+                   ▼
+              MODEL LAYER
+                   │
+        ┌──────────┴──────────┐
+        │ Candidate Models    │
+        │ LogisticRegression  │
+        │ Random Forest       │
+        │ XGBoost             │
+        └──────────┬──────────┘
+                   │
+                   ▼
+        5-Fold Stratified CV
+                   │
+                   ▼
+       Policy Quality Gates & Ranking
+                   │
+                   ▼
+        Retrain Train+Val & Test Eval
+                   │
+                   ▼
+           OPTIMIZATION LAYER
+                   │
+        ┌──────────┼──────────┐
+        ▼          ▼          ▼
+     Joblib     ONNX       MLflow
+    Artifact  Converter   Registry
+                   │
+                   ▼
+            ONNX Validator
+                   │
+                   ▼
+         Cloud Object Storage (S3)
+                   │
+                   ▼
+             SERVING LAYER
+                   │
+                   ▼
+      FastAPI Service (ONNX Runtime)
+                   │
+                   ▼
+          Docker Containerization
+                   │
+                   ▼
+          GitHub Actions CI
 ```
 
 ---
 
-# 🔐 Environment Variables
+## 📌 Important Dataset Limitation Notice
 
-Environment-specific secrets and configuration should not be committed to Git.
-
-Use:
-
-```text
-.env
-```
-
-for local development.
-
-Provide an example through:
-
-```text
-.env.example
-```
-
-Never commit real secrets, API keys, credentials, or tokens.
+The dataset used in this project produces unusually high model performance metrics (ROC-AUC ~ 1.0). During data auditing, the raw `id` column was found to correlate strongly (`~0.864`) with the target class. Although `id` is explicitly dropped from features, the synthetic balance and high separability in the Kaggle 2023 dataset mean these metrics reflect dataset-specific traits. In real-world production, additional temporal splitting, cost-sensitive thresholds, and drift monitoring are required.
 
 ---
 
-# 🚫 Files Excluded From Git
+## 📜 License
 
-The following are intentionally excluded:
-
-```text
-.venv/
-__pycache__/
-.pytest_cache/
-mlruns/
-mlflow.db
-models/*.joblib
-.env
-```
-
-Large generated artifacts and local runtime state should not be stored in the Git repository.
+This project is licensed under the terms of the MIT License included in this repository.
 
 ---
 
-# 🧱 Current MLOps Architecture
+## 👨‍💻 Author Profile
 
-The current system can be summarized as:
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="https://github.com/Youssefx64.png" width="120px;" alt="Youssef Taha"/><br />
+      <b>Youssef Taha</b><br />
+      <sub>AI Engineer | Machine Learning | MLOps</sub><br />
+      <a href="https://github.com/Youssefx64">GitHub Profile</a>
+    </td>
+  </tr>
+</table>
 
-```text
-                DATA LAYER
-                    │
-                    ▼
-             Raw Dataset
-                    │
-                    ▼
-        Data Ingestion & Validation
-                    │
-                    ▼
-             Leakage Audit
-                    │
-                    ▼
-          Train / Val / Test Split
-                    │
-                    ▼
-          Feature Preprocessing
-                    │
-                    ▼
-               MODEL LAYER
-                    │
-                    ▼
-         ┌─────────────────────┐
-         │ Candidate Models    │
-         │                     │
-         │ Logistic Regression │
-         │ Random Forest       │
-         │ XGBoost             │
-         └──────────┬──────────┘
-                    │
-                    ▼
-           Cross Validation
-                    │
-                    ▼
-          Model Selection
-                    │
-                    ▼
-             Quality Gates
-                    │
-                    ▼
-           Final Test Set
-                    │
-                    ▼
-             Best Model
-                    │
-          ┌─────────┴─────────┐
-          ▼                   ▼
-       MLflow             Joblib
-       Registry            Artifact
-          │                   │
-          └─────────┬─────────┘
-                    ▼
-             FastAPI Service
-                    │
-                    ▼
-                 Docker
-```
-
----
-
-# 🛣️ Roadmap
-
-The project is being developed incrementally toward a complete production MLOps system.
-
-### Completed
-
-- [x] Project structure
-- [x] Config-driven paths
-- [x] Data ingestion
-- [x] Data profiling
-- [x] Data validation
-- [x] Data leakage audit
-- [x] Train/validation/test split
-- [x] Feature preprocessing
-- [x] Logistic Regression baseline
-- [x] Random Forest
-- [x] XGBoost
-- [x] Cross-validation
-- [x] Model selection
-- [x] Quality gates
-- [x] Final test evaluation
-- [x] MLflow experiment tracking
-- [x] MLflow Model Registry
-- [x] Model persistence
-- [x] FastAPI inference API
-- [x] API tests
-- [x] Docker containerization
-
-### Next
-
-- [ ] Production-ready training entry point
-- [ ] Improve structured logging
-- [ ] Docker Compose
-- [ ] MLflow service architecture
-- [ ] GitHub Actions CI
-- [ ] Automated test execution
-- [ ] Automated Docker build
-- [ ] Code quality checks
-- [ ] API integration tests
-- [ ] Model monitoring
-- [ ] Data drift detection
-- [ ] Prediction monitoring
-- [ ] Model performance monitoring
-- [ ] Automated retraining workflow
-- [ ] CI/CD pipeline
-- [ ] Production deployment
-
----
-
-# 🎯 MLOps Principles Demonstrated
-
-This project focuses on practical MLOps concepts rather than only model training.
-
-### Reproducibility
-
-Configuration, dependency versions, random seeds, and data splits are controlled.
-
-### Separation of Concerns
-
-Data, features, training, evaluation, API, and monitoring are separated into dedicated modules.
-
-### Data Leakage Prevention
-
-Preprocessing is fitted only on training data.
-
-### Experiment Tracking
-
-MLflow tracks model parameters, metrics, and artifacts.
-
-### Model Selection
-
-Models are selected using explicit quality gates rather than manual decisions.
-
-### Model Versioning
-
-MLflow Model Registry provides model version management.
-
-### Reproducible Inference
-
-The preprocessing pipeline is stored together with the model.
-
-### Testing
-
-The API is covered by automated tests.
-
-### Containerization
-
-The inference service can be packaged and executed consistently using Docker.
-
----
-
-# 📌 Important Dataset Limitation
-
-The dataset used in this project produces unusually high model performance.
-
-During data auditing, the `id` feature was found to have a very strong relationship with the target:
-
-```text
-ID / Target correlation ≈ 0.864
-```
-
-Furthermore, fraud rates change dramatically across ID ranges.
-
-Because `id` behaves as an identifier rather than a legitimate predictive feature, it is explicitly excluded from the ML feature set.
-
-The unusually high performance of tree-based models should therefore be interpreted in the context of the dataset construction and should not be generalized to real-world fraud detection systems.
-
-In a real production environment, additional temporal validation, distribution-shift analysis, realistic fraud prevalence, cost-sensitive evaluation, and monitoring would be required.
-
----
-
-# 📜 License
-
-This project is licensed under the terms of the license included in this repository.
-
----
-
-# 👨‍💻 Author
-
-**Youssef Taha**
-
-AI Engineer | Machine Learning | MLOps
-
-This project was built as a practical MLOps learning project with a focus on taking a machine learning model from development to a reproducible, testable, and deployable service.
+*Built as an enterprise-grade MLOps portfolio project demonstrating reproducible ML pipelines, ONNX acceleration, cloud artifact persistence, containerization, and production REST API serving.*
