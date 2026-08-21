@@ -9,17 +9,15 @@ from fraud_detection_mlops.config import (
     config,
 )
 from fraud_detection_mlops.logger import get_logger
+from fraud_detection_mlops.model_conversion.onnx_converter import convert_joblib_to_onnx
+from fraud_detection_mlops.model_conversion.onnx_validator import validate_onnx_model
+from fraud_detection_mlops.storage.object_storage import upload_model
 from fraud_detection_mlops.training.evaluate import evaluate_model
 from fraud_detection_mlops.training.tracking import (
     log_final_run,
     register_model,
 )
 from fraud_detection_mlops.training.train import train_model
-
-from fraud_detection_mlops.model_conversion.onnx_converter import convert_joblib_to_onnx
-from fraud_detection_mlops.model_conversion.onnx_validator import validate_onnx_model
-
-from fraud_detection_mlops.storage.object_storage import upload_model
 
 logger = get_logger(__name__)
 
@@ -88,7 +86,7 @@ def run_final_evaluation(model_name: str):
             f"models/{onnx_path.name}",
         )
         logger.info("Model uploaded to object storage: %s", f"models/{onnx_path.name}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         logger.warning("Skipping model cloud upload: %s", e)
 
     # Log dedicated final MLflow run and register explicitly using run_id

@@ -13,7 +13,6 @@ CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
 load_dotenv(PROJECT_ROOT / ".env")
 
 
-
 def load_config(path: Path) -> dict:
     """Load and safely parse a YAML configuration file.
 

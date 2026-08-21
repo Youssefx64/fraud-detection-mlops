@@ -373,8 +373,8 @@ class FraudPredictionRequest(BaseModel):
 
 ```python
 class FraudPredictionResponse(BaseModel):
-    prediction: int    # 0 = Legitimate, 1 = Fraudulent
-    probability: float # Class 1 probability score
+    prediction: int  # 0 = Legitimate, 1 = Fraudulent
+    probability: float  # Class 1 probability score
 ```
 
 ---

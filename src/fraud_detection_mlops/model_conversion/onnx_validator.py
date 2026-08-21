@@ -4,8 +4,8 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-import pandas as pd
 import onnxruntime as ort
+import pandas as pd
 
 from fraud_detection_mlops.logger import get_logger
 
@@ -55,7 +55,7 @@ def validate_onnx_model(
         mismatches = np.where(sklearn_predictions != onnx_predictions)[0]
 
         raise RuntimeError(
-            "ONNX validation failed: " f"{len(mismatches)} prediction mismatches."
+            f"ONNX validation failed: {len(mismatches)} prediction mismatches."
         )
 
     logger.info("ONNX validation PASSED")
