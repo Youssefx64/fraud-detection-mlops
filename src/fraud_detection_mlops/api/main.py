@@ -1,7 +1,7 @@
-"""FastAPI application that serves fraud-detection model predictions."""
+"""FastAPI application that serves fraud-detection predictions using ONNX."""
 
-import joblib
-import pandas as pd
+import numpy as np
+import onnxruntime as ort
 from fastapi import FastAPI
 
 from fraud_detection_mlops.api.schemas import (
@@ -10,24 +10,42 @@ from fraud_detection_mlops.api.schemas import (
 )
 from fraud_detection_mlops.config import PROJECT_ROOT, config
 
-# Load the configured production model once when the API process starts.
+FEATURE_NAMES = [f"V{i}" for i in range(1, 29)] + ["Amount"]
+
 MODEL_PATH = (
-    PROJECT_ROOT / config["model"]["output_dir"] / f"{config['model']['name']}.joblib"
+    PROJECT_ROOT / config["model"]["output_dir"] / f"{config['model']['name']}.onnx"
 )
 
-model = None
+session: ort.InferenceSession | None = None
 
 
-def load_model():
-    global model
+def load_model() -> ort.InferenceSession:
+    """Load the ONNX model once and reuse the runtime session."""
+    global session
 
-    if model is None:
+    if session is None:
         if not MODEL_PATH.exists():
-            raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
+            raise FileNotFoundError(f"ONNX model not found: {MODEL_PATH}")
 
-        model = joblib.load(MODEL_PATH)
+        session = ort.InferenceSession(
+            str(MODEL_PATH),
+            providers=["CPUExecutionProvider"],
+        )
 
-    return model
+    return session
+
+
+def request_to_onnx_inputs(
+    request: FraudPredictionRequest,
+) -> dict[str, np.ndarray]:
+    """Convert an API request into ONNX Runtime inputs."""
+    return {
+        feature_name: np.array(
+            [[getattr(request, feature_name)]],
+            dtype=np.float32,
+        )
+        for feature_name in FEATURE_NAMES
+    }
 
 
 app = FastAPI(
@@ -48,6 +66,7 @@ def health_check() -> dict:
     return {
         "status": "healthy",
         "model": config["model"]["name"],
+        "runtime": "onnxruntime",
     }
 
 
@@ -55,25 +74,21 @@ def health_check() -> dict:
 def predict(
     request: FraudPredictionRequest,
 ) -> FraudPredictionResponse:
-    """Generate a fraud prediction and positive-class probability.
+    """Generate a fraud prediction using the ONNX model."""
+    model_session = load_model()
 
-    Args:
-        request: Validated transaction features supplied by the API client.
+    inputs = request_to_onnx_inputs(request)
 
-    Returns:
-        Binary fraud prediction together with its probability.
-    """
-    model = load_model()
+    outputs = model_session.run(None, inputs)
 
-    # Convert the validated request into the tabular shape expected by sklearn.
-    data = request.model_dump()
+    prediction = int(np.asarray(outputs[0]).reshape(-1)[0])
 
-    df = pd.DataFrame([data])
+    probability_output = np.asarray(outputs[1])
 
-    # Return the model's binary class and probability for the fraud class.
-    prediction = int(model.predict(df)[0])
-
-    probability = float(model.predict_proba(df)[0][1])
+    if probability_output.ndim == 2:
+        probability = float(probability_output[0][1])
+    else:
+        probability = float(probability_output.reshape(-1)[0])
 
     return FraudPredictionResponse(
         prediction=prediction,
