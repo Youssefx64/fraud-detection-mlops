@@ -101,7 +101,6 @@ def log_final_run(
         return run.info.run_id
 
 
-
 def register_model(
     run_id: str,
     registry_name: str = config["model"]["name"],
@@ -122,4 +121,3 @@ def register_model(
         model_uri=model_uri,
         name=registry_name,
     )
-

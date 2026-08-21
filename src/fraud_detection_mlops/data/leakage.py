@@ -39,7 +39,9 @@ def audit_data_leakage(df: pd.DataFrame) -> None:
         .sort_values(ascending=False)
     )
 
-    logger.info("Top 5 feature/target correlations:\n%s", correlations.head(5).to_string())
+    logger.info(
+        "Top 5 feature/target correlations:\n%s", correlations.head(5).to_string()
+    )
 
     # Compare duplicate feature vectors for contradictory target labels.
     feature_columns = [
@@ -64,4 +66,3 @@ def audit_data_leakage(df: pd.DataFrame) -> None:
         logger.info("Conflicting duplicate feature rows: %d", conflicts)
 
     logger.info("Leakage audit completed successfully.")
-

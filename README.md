@@ -449,11 +449,7 @@ Model comparison is performed using:
 with:
 
 ```python
-StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=42
-)
+StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 ```
 
 Current results:

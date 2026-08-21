@@ -1,16 +1,14 @@
 """FastAPI application that serves fraud-detection model predictions."""
 
-from pathlib import Path
-
 import joblib
 import pandas as pd
 from fastapi import FastAPI
 
-from fraud_detection_mlops.config import PROJECT_ROOT, config
 from fraud_detection_mlops.api.schemas import (
     FraudPredictionRequest,
     FraudPredictionResponse,
 )
+from fraud_detection_mlops.config import PROJECT_ROOT, config
 
 # Load the configured production model once when the API process starts.
 MODEL_PATH = (

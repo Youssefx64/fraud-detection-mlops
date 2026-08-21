@@ -20,7 +20,6 @@ class ModelSelectionPolicy:
     )
 
 
-
 def passes_quality_gates(
     metrics: dict[str, float],
     policy: ModelSelectionPolicy,

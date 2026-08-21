@@ -42,7 +42,9 @@ def run_training() -> None:
         model = train_model(train_df, model_name)
         metrics = evaluate_model(model, validation_df)
         run_id = log_training_run(model=model, metrics=metrics, model_name=model_name)
-        logger.info("Candidate '%s' logged to MLflow under run_id: %s", model_name, run_id)
+        logger.info(
+            "Candidate '%s' logged to MLflow under run_id: %s", model_name, run_id
+        )
 
     logger.info("Candidate training & validation tracking runs completed.")
 
@@ -53,7 +55,9 @@ def run_pipeline() -> dict:
     Returns:
         Summary dict containing best_model_name, test_metrics, and final run_id.
     """
-    logger.info("--- PIPELINE STAGE 1: Candidate Model Training & Validation Tracking ---")
+    logger.info(
+        "--- PIPELINE STAGE 1: Candidate Model Training & Validation Tracking ---"
+    )
     run_training()
 
     logger.info("--- PIPELINE STAGE 2: Candidate Cross-Validation ---")
@@ -64,23 +68,38 @@ def run_pipeline() -> dict:
     best_model_name = select_best_model(cv_results, policy)
     logger.info("Selected Best Model Candidate: %s", best_model_name)
 
-    logger.info("--- PIPELINE STAGE 4: Final Model Training (Train + Val) & Untouched Test Evaluation ---")
-    final_model, test_metrics, run_id = run_final_evaluation(best_model_name)
+    logger.info(
+        "--- PIPELINE STAGE 4: Final Model Training (Train + Val) & Untouched Test Evaluation ---"
+    )
+    _, test_metrics, run_id = run_final_evaluation(best_model_name)
 
-    logger.info("--- PIPELINE STAGE 5: Saved Model Reload & Sample Inference Verification ---")
-    model_path = PROJECT_ROOT / config["model"]["output_dir"] / f"{config['model']['name']}.joblib"
+    logger.info(
+        "--- PIPELINE STAGE 5: Saved Model Reload & Sample Inference Verification ---"
+    )
+    model_path = (
+        PROJECT_ROOT
+        / config["model"]["output_dir"]
+        / f"{config['model']['name']}.joblib"
+    )
     loaded_model = joblib.load(model_path)
 
     # Perform one real sample prediction using a sample record from test set
     test_df = pd.read_csv(PROCESSED_DATA_DIR / "test.csv")
     sample_row = test_df.iloc[[0]].drop(
-        columns=[config["preprocessing"]["target_column"], config["preprocessing"]["id_column"]]
+        columns=[
+            config["preprocessing"]["target_column"],
+            config["preprocessing"]["id_column"],
+        ]
     )
     prediction = int(loaded_model.predict(sample_row)[0])
     probability = float(loaded_model.predict_proba(sample_row)[0][1])
 
     logger.info("Sample inference verified successfully!")
-    logger.info("Sample prediction output - prediction=%d, probability=%.4f", prediction, probability)
+    logger.info(
+        "Sample prediction output - prediction=%d, probability=%.4f",
+        prediction,
+        probability,
+    )
 
     return {
         "best_model_name": best_model_name,
@@ -93,5 +112,3 @@ def run_pipeline() -> dict:
 
 if __name__ == "__main__":
     run_pipeline()
-
-

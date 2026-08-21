@@ -5,7 +5,6 @@ from fraud_detection_mlops.logger import get_logger
 logger = get_logger(__name__)
 
 
-
 def run_quality_checks(df: pd.DataFrame) -> None:
     """Verify completeness, uniqueness, and domain constraints in a dataset.
 
@@ -26,9 +25,7 @@ def run_quality_checks(df: pd.DataFrame) -> None:
     # Exact duplicate records can bias downstream model training and evaluation.
     if df.duplicated().any():
         duplicate_count = df.duplicated().sum()
-        raise ValueError(
-            f"Duplicate rows detected: {duplicate_count}"
-        )
+        raise ValueError(f"Duplicate rows detected: {duplicate_count}")
 
     # Each transaction identifier must refer to exactly one transaction.
     if not df["id"].is_unique:
@@ -43,4 +40,3 @@ def run_quality_checks(df: pd.DataFrame) -> None:
         raise ValueError("Negative transaction amounts detected.")
 
     logger.info("Data quality checks passed successfully.")
-

@@ -1,7 +1,7 @@
 """Final test-set evaluation and persistence for the selected model."""
 
-import pandas as pd
 import joblib
+import pandas as pd
 
 from fraud_detection_mlops.config import (
     PROCESSED_DATA_DIR,
@@ -37,10 +37,16 @@ def run_final_evaluation(model_name: str):
     # Combine train and validation sets for final training
     train_val_df = pd.concat([train_df, val_df], ignore_index=True)
 
-    logger.info("Training final model '%s' on train + validation dataset (%d rows)...", model_name, len(train_val_df))
+    logger.info(
+        "Training final model '%s' on train + validation dataset (%d rows)...",
+        model_name,
+        len(train_val_df),
+    )
     model = train_model(train_val_df, model_name)
 
-    logger.info("Evaluating final model on untouched test dataset (%d rows)...", len(test_df))
+    logger.info(
+        "Evaluating final model on untouched test dataset (%d rows)...", len(test_df)
+    )
     metrics = evaluate_model(model, test_df)
 
     # Persist the complete fitted pipeline for API inference
@@ -53,7 +59,9 @@ def run_final_evaluation(model_name: str):
     # Log dedicated final MLflow run and register explicitly using run_id
     run_id = log_final_run(model, metrics, model_name)
     register_model(run_id=run_id)
-    logger.info("Final model registered in MLflow Registry with explicit run_id: %s", run_id)
+    logger.info(
+        "Final model registered in MLflow Registry with explicit run_id: %s", run_id
+    )
 
     return model, metrics, run_id
 
@@ -73,5 +81,3 @@ if __name__ == "__main__":
     logger.info("Dynamically selected model: %s", best_model)
     model, metrics, run_id = run_final_evaluation(best_model)
     logger.info("Final Test Metrics: %s", metrics)
-
-
