@@ -1,12 +1,10 @@
 """Cross-validation utilities for comparing candidate classifiers."""
 
 import pandas as pd
-
 from sklearn.model_selection import StratifiedKFold, cross_validate
 
 from fraud_detection_mlops.config import config
 from fraud_detection_mlops.training.train import build_model
-
 
 # Reuse configured column names from the data-preparation workflow.
 TARGET_COLUMN = config["preprocessing"]["target_column"]
@@ -64,9 +62,5 @@ def cross_validate_model(
 
     # Summarize fold-level scores for model selection decisions.
     return {
-        f"{metric}_mean": results[f"test_{metric}"].mean()
-        for metric in SCORING
-    } | {
-        f"{metric}_std": results[f"test_{metric}"].std()
-        for metric in SCORING
-    }
+        f"{metric}_mean": results[f"test_{metric}"].mean() for metric in SCORING
+    } | {f"{metric}_std": results[f"test_{metric}"].std() for metric in SCORING}

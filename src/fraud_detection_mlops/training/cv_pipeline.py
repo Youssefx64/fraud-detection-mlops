@@ -62,4 +62,3 @@ def run_cross_validation() -> dict[str, dict[str, float]]:
 if __name__ == "__main__":
     # Enable this module to run as a standalone cross-validation CLI command.
     run_cross_validation()
-

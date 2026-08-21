@@ -1,8 +1,5 @@
 """Evaluation utilities for trained fraud-detection classifiers."""
 
-from pathlib import Path
-
-import joblib
 import pandas as pd
 from sklearn.metrics import (
     average_precision_score,
@@ -64,4 +61,3 @@ def evaluate_model(
     logger.debug("Confusion matrix:\n%s", confusion_matrix(y, predictions))
 
     return metrics
-

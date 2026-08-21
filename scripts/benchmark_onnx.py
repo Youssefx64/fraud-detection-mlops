@@ -92,7 +92,7 @@ def configure_logging() -> None:
 
     logging.basicConfig(
         level=logging.INFO,
-        format=("[%(asctime)s] " "[%(levelname)s] " "[%(name)s]: " "%(message)s"),
+        format=("[%(asctime)s] [%(levelname)s] [%(name)s]: %(message)s"),
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
@@ -198,7 +198,7 @@ def load_benchmark_data(
 
         if missing_columns:
             raise ValueError(
-                "Benchmark dataset is missing required columns: " f"{missing_columns}"
+                f"Benchmark dataset is missing required columns: {missing_columns}"
             )
 
         df = df[FEATURE_NAMES].copy()
@@ -215,7 +215,7 @@ def load_benchmark_data(
         return df
 
     logger.warning(
-        "Test dataset not found at %s. " "Using synthetic benchmark data instead.",
+        "Test dataset not found at %s. Using synthetic benchmark data instead.",
         path,
     )
 
@@ -485,12 +485,12 @@ def compare_predictions(
         )
 
     if label_agreement == 1.0:
-        logger.info("Prediction validation PASSED: " "all labels match.")
+        logger.info("Prediction validation PASSED: all labels match.")
     else:
         mismatched_indices = np.where(sklearn_predictions != onnx_predictions)[0]
 
         logger.warning(
-            "Prediction validation FAILED: " "%d samples differ.",
+            "Prediction validation FAILED: %d samples differ.",
             len(mismatched_indices),
         )
 

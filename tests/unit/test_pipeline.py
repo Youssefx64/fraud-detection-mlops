@@ -8,7 +8,7 @@ from fraud_detection_mlops.training.model_selection import (
     passes_quality_gates,
     select_best_model,
 )
-from fraud_detection_mlops.training.train import build_model, train_model
+from fraud_detection_mlops.training.train import train_model
 
 
 def make_synthetic_df(n_rows: int = 20) -> pd.DataFrame:

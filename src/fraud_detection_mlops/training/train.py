@@ -51,7 +51,7 @@ def build_model(model_name: str) -> Pipeline:
 
     if model_name not in models:
         raise ValueError(
-            f"Unknown model: {model_name}. " f"Available models: {list(models)}"
+            f"Unknown model: {model_name}. Available models: {list(models)}"
         )
 
     return Pipeline(

@@ -47,8 +47,11 @@ def test_health_without_model_file(monkeypatch):
     """Verify health endpoint works even if model file path is non-existent."""
     import fraud_detection_mlops.api.main as main_module
 
-    monkeypatch.setattr(main_module, "MODEL_PATH", main_module.PROJECT_ROOT / "non_existent_model.joblib")
+    monkeypatch.setattr(
+        main_module,
+        "MODEL_PATH",
+        main_module.PROJECT_ROOT / "non_existent_model.joblib",
+    )
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "healthy"
-
