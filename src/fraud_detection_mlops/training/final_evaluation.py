@@ -16,6 +16,11 @@ from fraud_detection_mlops.training.tracking import (
 )
 from fraud_detection_mlops.training.train import train_model
 
+from fraud_detection_mlops.model_conversion.onnx_converter import convert_joblib_to_onnx
+from fraud_detection_mlops.model_conversion.onnx_validator import validate_onnx_model
+
+from fraud_detection_mlops.storage.object_storage import upload_model
+
 logger = get_logger(__name__)
 
 
@@ -55,6 +60,36 @@ def run_final_evaluation(model_name: str):
     model_path = output_dir / f"{config['model']['name']}.joblib"
     joblib.dump(model, model_path)
     logger.info("Fitted model artifact saved to: %s", model_path)
+
+    # Convert the final Joblib model to ONNX for efficient CPU inference.
+    onnx_path = output_dir / f"{config['model']['name']}.onnx"
+
+    convert_joblib_to_onnx(
+        joblib_path=model_path,
+        onnx_path=onnx_path,
+    )
+
+    # Verify that ONNX produces the same predictions as the original model.
+    validate_onnx_model(
+        joblib_path=model_path,
+        onnx_path=onnx_path,
+        data=test_df,
+    )
+
+    logger.info(
+        "ONNX model validated successfully: %s",
+        onnx_path,
+    )
+
+    # Attempt to upload to object storage without failing the whole pipeline if credentials are missing
+    try:
+        upload_model(
+            onnx_path,
+            f"models/{onnx_path.name}",
+        )
+        logger.info("Model uploaded to object storage: %s", f"models/{onnx_path.name}")
+    except Exception as e:
+        logger.warning("Skipping model cloud upload: %s", e)
 
     # Log dedicated final MLflow run and register explicitly using run_id
     run_id = log_final_run(model, metrics, model_name)
