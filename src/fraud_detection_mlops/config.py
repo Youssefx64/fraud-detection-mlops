@@ -3,10 +3,15 @@
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
 
 # Paths are resolved from this module so they remain stable across working directories.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
+
+# Load environment variables from .env file into os.environ at import time
+load_dotenv(PROJECT_ROOT / ".env")
+
 
 
 def load_config(path: Path) -> dict:
