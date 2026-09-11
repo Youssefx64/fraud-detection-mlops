@@ -114,8 +114,3 @@ if __name__ == "__main__":
     logger.info("Dynamically selected model: %s", best_model)
     model, metrics, run_id = run_final_evaluation(best_model)
     logger.info("Final Test Metrics: %s", metrics)
-
-
-# تئهيبلرزنمبيلا
-#ىزءنتلارىيئب 
-#تنءبلارژٰ
